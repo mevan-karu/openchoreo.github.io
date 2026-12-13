@@ -1,23 +1,23 @@
 ---
 title: Installing into an existing Backstage app
-description: Step-by-step installation of OpenChoreo plugins into your Backstage workspace.
+description: Step-by-step installation of OpenRiti plugins into your Backstage workspace.
 sidebar_position: 3
 ---
 
 # Installing into an existing Backstage app
 
-This guide walks through installing the OpenChoreo plugin set into a Backstage app you already own.
+This guide walks through installing the OpenRiti plugin set into a Backstage app you already own.
 
 Two install paths are supported:
 
-- **New Frontend System (NFS)** — the default scaffold from `npx @backstage/create-app@latest`. Plugins are added as features to `createApp({ features: [...] })`, and every OpenChoreo entity tab and overview card auto-mounts. **No `EntityPage.tsx` edits.** This is the path you should follow unless you have a reason not to.
+- **New Frontend System (NFS)** — the default scaffold from `npx @backstage/create-app@latest`. Plugins are added as features to `createApp({ features: [...] })`, and every OpenRiti entity tab and overview card auto-mounts. **No `EntityPage.tsx` edits.** This is the path you should follow unless you have a reason not to.
 - **Legacy frontend system** — for hosts scaffolded with `--legacy`, or older apps where you have heavy `EntityPage.tsx` customization you want to keep. See [Section 9 — Legacy frontend system (fallback)](#9-legacy-frontend-system-fallback).
 
-The guide is **organized by feature**. Sections 1–3 are setup. Section 4 (**Core**) is the only mandatory install — after finishing it you have a working OpenChoreo-aware Backstage with Domain/System/Component pages and the **Cell**, **Deploy**, and **Definition** tabs rendering real data. Sections 5–8 each add one optional pack on top of Core; you can install any subset independently.
+The guide is **organized by feature**. Sections 1–3 are setup. Section 4 (**Core**) is the only mandatory install — after finishing it you have a working OpenRiti-aware Backstage with Domain/System/Component pages and the **Cell**, **Deploy**, and **Definition** tabs rendering real data. Sections 5–8 each add one optional pack on top of Core; you can install any subset independently.
 
 :::info
 
-OpenChoreo plugins are published to the **public npm registry** under the [`@openchoreo`](https://www.npmjs.com/org/openchoreo) scope. You install them with `yarn add` — no registry configuration and no authentication required.
+OpenRiti plugins are published to the **public npm registry** under the [`@openchoreo`](https://www.npmjs.com/org/openchoreo) scope. You install them with `yarn add` — no registry configuration and no authentication required.
 
 :::
 
@@ -33,30 +33,31 @@ yarn workspace app add @openchoreo/backstage-plugin@next
 
 ## 1. Prerequisites
 
-- A Backstage workspace on the [supported Backstage version](./compatibility-matrix.mdx). This guide pins to **Backstage `1.51.0`**.
+- A Backstage workspace on the [supported Backstage version](./compatibility-matrix.mdx). This guide pins to **Backstage `1.57.1`**.
 - The workspace must be scaffolded with the **default NFS scaffold**: `npx @backstage/create-app@latest`. (Do NOT pass `--legacy`. If you must stay on legacy, see [Section 9](#9-legacy-frontend-system-fallback).)
-- Node.js **22 or 24** — the Backstage scaffold declares `"engines": { "node": "22 || 24" }`, so Node 20 will not work. The `@openchoreo/*` packages themselves declare no `engines`, so this constraint comes from Backstage, not from OpenChoreo.
+- Node.js **24.15+ or 26.13+** — Backstage 1.57 requires it, so Node 22 will not work. The `@openchoreo/*` packages themselves declare no `engines`, so this constraint comes from Backstage, not from OpenRiti. On Node 26, install Corepack first (`npm install -g corepack`), because Node 26 no longer bundles it.
+- TypeScript **5.9** (`"typescript": "~5.9.0"` in your root `package.json`).
 - Yarn **4.13.x** (the current `create-app` scaffold ships Yarn 4.13.0 in `.yarn/releases/`).
-- Access to a running OpenChoreo control plane (local `k3d` or a deployed cluster).
-- OAuth client credentials for the OpenChoreo Identity Provider (used by the catalog sync and user sign-in). On `k3d` the helm chart pre-seeds these; for a deployed cluster see [Identity configuration](../identity-configuration.mdx).
+- Access to a running OpenRiti control plane (local `k3d` or a deployed cluster).
+- OAuth client credentials for the OpenRiti Identity Provider (used by the catalog sync and user sign-in). On `k3d` the helm chart pre-seeds these; for a deployed cluster see [Identity configuration](../identity-configuration.mdx).
 
 :::warning Backstage version — auto-mounting requires NFS
 
-Sections 4–8 rely on Backstage's **New Frontend System** (`@backstage/frontend-plugin-api` / `@backstage/frontend-defaults`), which is available from **Backstage `1.35`** onward and stable from **`1.40`+**. Adopters on Backstage `< 1.40` should skip to [Section 9 — Legacy frontend system (fallback)](#9-legacy-frontend-system-fallback), which manually mounts every OC tab into `EntityPage.tsx`. There's no separate doc for legacy — Section 9 covers the full recipe.
+Sections 4–8 rely on Backstage's **New Frontend System** (`@backstage/frontend-plugin-api` / `@backstage/frontend-defaults`), which is available from **Backstage `1.35`** onward and stable from **`1.40`+**. Adopters on Backstage `< 1.40` should skip to [Section 9 — Legacy frontend system (fallback)](#9-legacy-frontend-system-fallback), which manually mounts every OpenRiti tab into `EntityPage.tsx`. There's no separate doc for legacy — Section 9 covers the full recipe.
 
-Adopters on `1.40 ≤ Backstage < 1.51` may work but are untested. The pinned resolutions in [Section 2](#2-pin-backstage-versions) explicitly target the `1.51.0` line; older lines will need different pins. If you're on `1.51+`, you may need to `versions:bump --release 1.51.0` down to align; the same command works going up when we release against a newer line.
+The 1.4.x plugins need Backstage `1.57` or later: they depend on `@backstage/frontend-plugin-api` 1.x and `@backstage/plugin-catalog-react` 4.x, which older lines can't share. Apps on `1.51` should use the 1.3.x plugins, or upgrade first (see [Migrating from 1.3.x to 1.4.x](./migration-1.3-to-1.4.mdx)). If you're on a newer line than `1.57`, you may need to `versions:bump --release 1.57.1` down to align.
 
 :::
 
 :::tip Backstage version
 
-`create-app@latest` will likely give you Backstage `1.52.x` or newer at the time you read this. After scaffolding, run `yarn backstage-cli versions:bump --release 1.51.0` (covered in [Section 2](#2-pin-backstage-versions)) to align with the tested combination.
+`create-app@latest` may give you a Backstage release newer than `1.57.1` by the time you read this. After scaffolding, run `yarn backstage-cli versions:bump --release 1.57.1` (covered in [Section 2](#2-pin-backstage-versions)) to align with the tested combination.
 
 :::
 
 :::info Optional tab packs need cluster-side planes
 
-The Core install (Section 4) needs nothing beyond the control plane. The optional packs do: Observability (Section 5) needs the OpenChoreo observability plane, and the CI/Build and Workflows packs (Sections 6–7) need the build plane. On the `k3d` quick start both are opt-in:
+The Core install (Section 4) needs nothing beyond the control plane. The optional packs do: Observability (Section 5) needs the OpenRiti observability plane, and the CI/Build and Workflows packs (Sections 6–7) need the build plane. On the `k3d` quick start both are opt-in:
 
 ```bash
 ./install.sh --with-observability --with-build
@@ -68,18 +69,14 @@ Without them the tabs still install and render — they simply have no data behi
 
 ## 2. Pin Backstage versions
 
-Add the following resolutions to your workspace `package.json`. They lock every `@backstage/*` package to the version line that the OpenChoreo plugins are tested against.
+Add the following resolutions to your workspace `package.json`. They lock every `@backstage/*` package to the version line that the OpenRiti plugins are tested against.
 
 ```json title="package.json"
 {
   "resolutions": {
     "@types/react": "^18",
     "@types/react-dom": "^18",
-    "@mui/material": "^5.18.0",
-    "@backstage/frontend-plugin-api": "0.17.0",
-    "@backstage/frontend-defaults": "0.5.2",
-    "@backstage/plugin-app-react": "0.2.3",
-    "@backstage/plugin-scaffolder": "1.37.0"
+    "@mui/material": "^5.18.0"
   }
 }
 ```
@@ -87,25 +84,23 @@ Add the following resolutions to your workspace `package.json`. They lock every 
 Why each pin exists:
 
 - **`@mui/material: ^5.18.0`** — without this, `material-ui-popup-state` resolves a nested copy of MUI 5.13.x that lacks the `/version` subpath and Rspack fails to compile.
-- **`@backstage/frontend-plugin-api: 0.17.0`, `frontend-defaults: 0.5.2`, `plugin-app-react: 0.2.3`** — `versions:bump --release 1.51.0` writes carets (`^0.5.2` etc.) that yarn happily floats to a later minor whose transitive deps want `frontend-plugin-api ^0.18.0`. Multiple copies of `frontend-plugin-api` land in `node_modules` and TypeScript surfaces `TS2742: The inferred type of 'SidebarContent' cannot be named…`. Exact pins force one copy.
-- **`@backstage/plugin-scaffolder: 1.37.0`** — 1.38.x imports `BreadcrumbEntry` from `frontend-plugin-api ^0.18`, which our pin at 0.17 doesn't export. The Rspack dev server surfaces this as `ESModulesLinkingWarning` and paints a red "Compiled with problems" overlay; app still runs but the overlay is scary. 1.37.0 predates that import.
 
 For the full pinned set see the [compatibility matrix](./compatibility-matrix.mdx).
 
 If your existing app is at a different Backstage release line, run:
 
 ```bash
-yarn backstage-cli versions:bump --release 1.51.0
+yarn backstage-cli versions:bump --release 1.57.1
 yarn install
 ```
 
-…to align before adding the OpenChoreo packages.
+…to align before adding the OpenRiti packages.
 
 ## 3. Pre-approve the `@openchoreo` scope {#preapprove-openchoreo-scope}
 
 `@openchoreo/*` packages come from the public npm registry, so **no authentication is needed** — nothing to configure for access.
 
-There is one thing worth configuring. The current `create-app` scaffold's `.yarnrc.yml` enables a 3-day [npm minimum-age gate](https://yarnpkg.com/configuration/yarnrc#npmMinimalAgeGate), which blocks packages published within the last three days. Pre-approve the scope so a fresh OpenChoreo release installs immediately instead of failing for three days after it ships:
+There is one thing worth configuring. The current `create-app` scaffold's `.yarnrc.yml` enables a 3-day [npm minimum-age gate](https://yarnpkg.com/configuration/yarnrc#npmMinimalAgeGate), which blocks packages published within the last three days. Pre-approve the scope so a fresh OpenRiti release installs immediately instead of failing for three days after it ships:
 
 ```yaml title=".yarnrc.yml"
 nodeLinker: node-modules
@@ -133,15 +128,15 @@ Versions `1.2.x` and earlier were migrated from GitHub Packages and have no atte
 
 ## 4. Core install {#core}
 
-Required. Delivers OpenChoreo sign-in, catalog sync (Domain/System/Component entities), and the **Cell**, **Deploy**, and **Definition** tabs on every entity page.
+Required. Delivers OpenRiti sign-in, catalog sync (Domain/System/Component entities), and the **Cell**, **Deploy**, and **Definition** tabs on every entity page.
 
-After this section, a user signs in via the OpenChoreo IDP, lands in the catalog, and clicks into an entity to see live Cell/Deploy/Definition data. Sections 5–8 build on this foundation; do them in any order.
+After this section, a user signs in via the OpenRiti IDP, lands in the catalog, and clicks into an entity to see live Cell/Deploy/Definition data. Sections 5–8 build on this foundation; do them in any order.
 
 :::tip Why sign-in is part of Core
 
-The Deploy and Cell tabs read from OpenChoreo APIs that require a **user IDP token** (not the Backstage identity token). That token only exists after the user signs in via the OpenChoreo IDP. The catalog _provider_ uses client-credentials and doesn't need user sign-in, but the _tabs_ on those entities do. So sign-in lives in Core, not in an opt-in section.
+The Deploy and Cell tabs read from OpenRiti APIs that require a **user IDP token** (not the Backstage identity token). That token only exists after the user signs in via the OpenRiti IDP. The catalog _provider_ uses client-credentials and doesn't need user sign-in, but the _tabs_ on those entities do. So sign-in lives in Core, not in an opt-in section.
 
-If your OpenChoreo cluster runs with `features.auth.enabled: false` (no IDP), the same wiring still works — `DynamicSignInPage` (below) falls through to guest sign-in. See the [cluster-mirroring warning](#configure-app-config) in section 4.4.
+If your OpenRiti cluster runs with `features.auth.enabled: false` (no IDP), the same wiring still works — `DynamicSignInPage` (below) falls through to guest sign-in. See the [cluster-mirroring warning](#configure-app-config) in section 4.4.
 
 :::
 
@@ -171,13 +166,13 @@ Those are the packages your own code names — the modules you pass to `backend.
 
 :::tip Pinning all `@openchoreo/*` to the same minor
 
-The packages above are linked together by the OpenChoreo release process — they always release with matching versions. Pinning them all to the same `^x.y.0` caret keeps your install on one consistent release line. If you want to track the cutting edge, swap `^1.3.0` for the `next` dist-tag: `yarn workspace app add @openchoreo/backstage-plugin@next` (etc.). Prereleases are published under `next`; stable releases are under `latest`.
+The packages above are linked together by the OpenRiti release process — they always release with matching versions. Pinning them all to the same `^x.y.0` caret keeps your install on one consistent release line. If you want to track the cutting edge, swap `^1.3.0` for the `next` dist-tag: `yarn workspace app add @openchoreo/backstage-plugin@next` (etc.). Prereleases are published under `next`; stable releases are under `latest`.
 
 :::
 
 ### 4.2 Wire the backend
 
-The NFS scaffold's `packages/backend/src/index.ts` already wires `scaffolder`, `search`, `techdocs`, `kubernetes`, `notifications`, `signals`, and `mcp-actions` for you. **Add the OpenChoreo modules on top — don't replace the file.**
+The NFS scaffold's `packages/backend/src/index.ts` already wires `scaffolder`, `search`, `techdocs`, `kubernetes`, `notifications`, `signals`, and `mcp-actions` for you. **Add the OpenRiti modules on top — don't replace the file.**
 
 Edit `packages/backend/src/index.ts`:
 
@@ -193,7 +188,7 @@ import { OpenChoreoAuthModule } from "@openchoreo/backstage-plugin-auth-backend-
 
 const backend = createBackend();
 
-// OpenChoreo service factories.
+// OpenRiti service factories.
 // AnnotationStore is shared between the catalog module and openchoreo-backend.
 // ImmediateCatalogService lets scaffolder actions register entities synchronously.
 backend.add(immediateCatalogServiceFactory);
@@ -201,7 +196,7 @@ backend.add(annotationStoreFactory);
 
 // IDP token middleware: reads x-openchoreo-token from frontend requests and
 // stashes it in AsyncLocalStorage. The permission policy and tab backends
-// pull from that context to authorize the signed-in user against OpenChoreo.
+// pull from that context to authorize the signed-in user against OpenRiti.
 // MUST be added before applyDefaults() so the context exists when downstream
 // handlers run.
 backend.add(
@@ -218,12 +213,12 @@ backend.add(
 
 // ... keep all the existing scaffold backend.add(...) lines ...
 
-// Sign-in: register OpenChoreo as an OIDC provider.
+// Sign-in: register OpenRiti as an OIDC provider.
 backend.add(OpenChoreoAuthModule);
 
 // Replace the scaffold's `@backstage/plugin-permission-backend-module-allow-all-policy`
-// with the OpenChoreo permission policy. The OpenChoreo policy delegates
-// `openchoreo.*` permissions to the OpenChoreo authorization service and
+// with the OpenRiti permission policy. The OpenRiti policy delegates
+// `openchoreo.*` permissions to the OpenRiti authorization service and
 // falls back to ALLOW for everything else, so it is composable with
 // other host-app policies.
 backend.add(
@@ -243,9 +238,9 @@ If your existing `index.ts` registers `@backstage/plugin-permission-backend-modu
 
 ### 4.3 Wire the frontend
 
-Two sub-steps, both in `packages/app/src/`. Compared to the legacy install, **you do not edit `EntityPage.tsx`** — every Core OpenChoreo tab (Cell, Deploy, Definition) and overview card is contributed automatically by the plugin's `/alpha` export.
+Two sub-steps, both in `packages/app/src/`. Compared to the legacy install, **you do not edit `EntityPage.tsx`** — every Core OpenRiti tab (Cell, Deploy, Definition) and overview card is contributed automatically by the plugin's `/alpha` export.
 
-#### 4.3.1 Add the OpenChoreo features to `createApp` {#register-plugin}
+#### 4.3.1 Add the OpenRiti features to `createApp` {#register-plugin}
 
 A fresh NFS scaffold's `packages/app/src/App.tsx` is roughly:
 
@@ -259,7 +254,7 @@ export default createApp({
 });
 ```
 
-Add the OpenChoreo features:
+Add the OpenRiti features:
 
 ```tsx title="packages/app/src/App.tsx"
 import { createApp } from "@backstage/frontend-defaults";
@@ -285,13 +280,18 @@ export default createApp({
 
 What each one contributes:
 
-- **`openchoreoPluginAlpha`** — every OC entity tab (Cell, Deploy, Definition, Build, Logs, Metrics, …), the OC overview cards (Project Contents, Deployment Pipeline, Deployments widget, …), the `openchoreo:inject-user-token` scaffolder form decorator, and the OC scaffolder field extensions (used by CTD-generated templates).
-- **`openChoreoAppModule`** — **required**, and from `1.4.0` also bundled into `@openchoreo/backstage-plugin/alpha`'s default export, so a host relying on [feature discovery](./feature-discovery.mdx) gets it without listing it (listing it anyway is harmless). Wraps the app root in `OpenChoreoQueryProvider` (shared TanStack Query client used by every OC surface) and overrides `fetchApiRef` + `permissionApiRef` so every request carries the signed-in user's IDP token as `x-openchoreo-token`. Without it, entity pages crash on first tab render (`No QueryClient set`), and every OC-API call 401s.
-- **`openChoreoEntityGroupsModule`** — **recommended**, and deliberately **not** bundled into the discovery loader, so it must always be listed explicitly. Registers the canonical OC tab order (`Definition → Build → Deploy → Cell Diagram → Diagram → Logs → …`) via `page:catalog/entity`'s `groupDefinitions`. Without it, vanilla NFS collapses tabs that share a `group:` value (Build + Deploy) into a **Deployment ▾** dropdown. Non-OC entity pages are unaffected — the module retains all six upstream default group names in their vanilla relative order.
+- **`openchoreoPluginAlpha`** — every OpenRiti entity tab (Cell, Deploy, Definition, Build, Logs, Metrics, …), the OpenRiti overview cards (Project Contents, Deployment Pipeline, Deployments widget, …), the `openchoreo:inject-user-token` scaffolder form decorator, and the OpenRiti scaffolder field extensions (used by CTD-generated templates).
+- **`openChoreoAppModule`** — **required**, and from `1.4.0` also bundled into `@openchoreo/backstage-plugin/alpha`'s default export, so a host relying on [feature discovery](./feature-discovery.mdx) gets it without listing it (listing it anyway is harmless). Wraps the app root in `OpenChoreoQueryProvider` (shared TanStack Query client used by every OpenRiti surface), ships the OpenRiti themes, and overrides `permissionApiRef` so authorize calls carry the signed-in user's IDP token. Without it, entity pages crash on first tab render (`No QueryClient set`) and the Deploy tab reports no permissions.
+
+  :::info Changed in 1.4.0
+  Up to `1.3.x` this module also overrode `fetchApiRef`, which replaced **your app's** fetch API for every plugin you have installed — dropping Backstage's own middleware (`plugin://` resolution, identity injection scoped to your backend) and attaching the user's Backstage and IDP tokens to every outbound request, whatever the destination. From `1.4.0` OpenRiti no longer touches `core.fetch`. Its own requests go through `openChoreoFetchApiRef`, registered by `openchoreoPluginAlpha`, which decorates your fetch API instead of replacing it and sends `x-openchoreo-token` only to your Backstage backend. Nothing to do on your side — but see [Writing your own OpenRiti API calls](#own-openchoreo-calls) if you have custom code hitting the OpenRiti backends.
+  :::
+
+- **`openChoreoEntityGroupsModule`** — **recommended**, and deliberately **not** bundled into the discovery loader, so it must always be listed explicitly. Registers the canonical OpenRiti tab order (`Definition → Build → Deploy → Cell Diagram → Diagram → Logs → …`) via `page:catalog/entity`'s `groupDefinitions`. Without it, vanilla NFS collapses tabs that share a `group:` value (Build + Deploy) into a **Deployment ▾** dropdown. Non-OpenRiti entity pages are unaffected — the module retains all six upstream default group names in their vanilla relative order.
 
 #### 4.3.2 Author the `customAppModule` {#custom-app-module}
 
-Only the **SignInPage** stays consumer-side; the auth API ref, fetch override, permission override, and query provider all ship inside `openChoreoAppModule` (added to `features:` in 4.3.1) so the file is small.
+Only the **SignInPage** stays consumer-side, so the file is small: the permission override and the query provider ship inside `openChoreoAppModule` (added to `features:` in 4.3.1), while the OpenRiti auth API ref and the OpenRiti-scoped fetch API ship from `openchoreoPluginAlpha` and need no wiring.
 
 Create `packages/app/src/customAppModule.tsx`:
 
@@ -308,7 +308,7 @@ import { openChoreoAuthApiRef } from "@openchoreo/backstage-plugin";
 // The base plugin (via `openChoreoAppModule` in App.tsx) ships the auth /
 // fetch / permission API blueprints out of the box. All that is left for
 // the host app is the SignInPage — it stays here because the host picks
-// between OpenChoreo sign-in and guest sign-in.
+// between OpenRiti sign-in and guest sign-in.
 function DynamicSignInPage(props: any) {
   const configApi = useApi(configApiRef);
   const authEnabled =
@@ -323,8 +323,8 @@ function DynamicSignInPage(props: any) {
       {...props}
       provider={{
         id: "openchoreo-auth",
-        title: "OpenChoreo",
-        message: "Sign in using OpenChoreo",
+        title: "OpenRiti",
+        message: "Sign in using OpenRiti",
         apiRef: openChoreoAuthApiRef,
       }}
     />
@@ -345,13 +345,13 @@ export const customAppModule = createFrontendModule({
 
 :::warning Backend and frontend auth flags must agree
 
-`openchoreo.features.auth.enabled` is read in both places (4.3.2 here and 4.2 on the backend). If the backend module sees it as `true` but `DynamicSignInPage` falls through to guest, the OpenChoreo authz API will reject the guest token. Set it once in `app-config` and let both sides read it.
+`openchoreo.features.auth.enabled` is read in both places (4.3.2 here and 4.2 on the backend). If the backend module sees it as `true` but `DynamicSignInPage` falls through to guest, the OpenRiti authz API will reject the guest token. Set it once in `app-config` and let both sides read it.
 
 :::
 
 #### 4.3.3 Entity-page tabs & scaffolder fields — already done {#entity-tabs-auto}
 
-Under NFS, every Core OpenChoreo tab is contributed by `openchoreoPluginAlpha` as an `EntityContentBlueprint` extension, and every OC scaffolder form field (used by CTD-generated templates) as a `FormFieldBlueprint` extension. Same for the `openchoreo:inject-user-token` form decorator — CTD-generated templates that opt into it via `EXPERIMENTAL_formDecorators: [{ id: openchoreo:inject-user-token }]` in their spec get the signed-in user's token injected as the `OPENCHOREO_USER_TOKEN` template secret at submit time.
+Under NFS, every Core OpenRiti tab is contributed by `openchoreoPluginAlpha` as an `EntityContentBlueprint` extension, and every OpenRiti scaffolder form field (used by CTD-generated templates) as a `FormFieldBlueprint` extension. Same for the `openchoreo:inject-user-token` form decorator — CTD-generated templates that opt into it via `EXPERIMENTAL_formDecorators: [{ id: openchoreo:inject-user-token }]` in their spec get the signed-in user's token injected as the `OPENCHOREO_USER_TOKEN` template secret at submit time.
 
 You don't need to edit `EntityPage.tsx` (the NFS scaffold does not even create one) or register any of these by hand.
 
@@ -365,22 +365,115 @@ If you skipped `openChoreoEntityGroupsModule`, tabs sharing a `group:` value col
 
 If you need to override where a tab appears or hide one for a specific kind, see [Entity views — customizing under NFS](./entity-views.mdx#nfs-customization).
 
+#### 4.3.4 Writing your own OpenRiti API calls {#own-openchoreo-calls}
+
+Skip this unless you have host code of your own that calls an OpenRiti backend
+(`/api/openchoreo/*`, `/api/openchoreo-observability-backend/*`, …). The bundled tabs
+and cards already do the right thing.
+
+Those endpoints authenticate the **user** with the `x-openchoreo-token` header, which is
+separate from the Backstage token in `Authorization`. Backstage's own `fetchApiRef` knows
+nothing about it, so a call made with `fetchApiRef` reaches the backend without a user
+token and the OpenRiti API answers `401` — surfacing as a `500` from the Backstage
+backend route. Use `openChoreoFetchApiRef` instead:
+
+```tsx
+import { useApi } from "@backstage/core-plugin-api";
+import { openChoreoFetchApiRef } from "@openchoreo/backstage-plugin-react";
+
+const fetchApi = useApi(openChoreoFetchApiRef);
+const res = await fetchApi.fetch(
+  `${await discovery.getBaseUrl("openchoreo")}/component?...`,
+);
+```
+
+It decorates your app's fetch API rather than replacing it, so your own middleware still
+runs, and it attaches the token only to requests bound for your Backstage backend
+(`backend.baseUrl`) — passing it an unrelated URL will not leak the user's credentials.
+The one exception is the opt-in direct mode: a request carrying the
+`x-openchoreo-direct` header is for an OpenRiti service that does not sit behind your
+Backstage backend, so the token goes to whatever host you named, in `Authorization`.
+
+If you need the raw token (for example to call an OpenRiti service directly), take it
+from `openChoreoTokenApiRef` rather than reaching for the auth provider:
+
+```tsx
+import { openChoreoTokenApiRef } from "@openchoreo/backstage-plugin-react";
+
+const tokenApi = useApi(openChoreoTokenApiRef);
+const token = await tokenApi.getToken({ optional: true }); // undefined when not signed in
+```
+
+Both APIs are available from `1.4.0`.
+
+#### 4.3.5 Supplying the OpenRiti token yourself {#own-openchoreo-token}
+
+Skip this unless your app already signs users in against the same identity provider
+OpenRiti trusts, and you would rather reuse that session than send users through a
+second OpenRiti sign-in.
+
+`openChoreoTokenApiRef` is a capability, not a provider binding: the default
+implementation reads the token from the `openchoreo-auth` OAuth provider, but it is the
+only thing that knows where the token comes from. Override that one API and every
+OpenRiti surface — tabs, cards, permission checks, direct-mode calls — picks up your
+token instead, with no fork of the plugins.
+
+The override has to replace the plugin's own extension, which means a module under
+`pluginId: 'openchoreo'` whose extension `name` is `openchoreo-token`, so the ids match
+(`api:openchoreo/openchoreo-token`). A module under any other `pluginId` is rejected at
+startup with `API_FACTORY_CONFLICT` instead:
+
+```tsx
+import {
+  ApiBlueprint,
+  createFrontendModule,
+} from "@backstage/frontend-plugin-api";
+import { openChoreoTokenApiRef } from "@openchoreo/backstage-plugin-react";
+import { myIdpAuthApiRef } from "./apis";
+
+export default createFrontendModule({
+  pluginId: "openchoreo",
+  extensions: [
+    ApiBlueprint.make({
+      name: "openchoreo-token",
+      params: (defineParams) =>
+        defineParams({
+          api: openChoreoTokenApiRef,
+          deps: { auth: myIdpAuthApiRef },
+          factory: ({ auth }) => ({
+            getToken: ({ optional } = {}) =>
+              auth.getAccessToken("openid profile email", { optional }),
+            signIn: () =>
+              auth.getAccessToken("openid profile email").then(() => {}),
+            sessionState$: () => auth.sessionState$(),
+          }),
+        }),
+    }),
+  ],
+});
+```
+
+`getToken` resolves to `undefined` (never throws) when `optional` is set and there is no
+session; `signIn` must be called from a user gesture, since browsers block the popup
+otherwise. Add the module to `features:` alongside the others — order does not matter,
+because this replaces an extension rather than racing another factory.
+
 ### 4.4 Configure `app-config` {#configure-app-config}
 
 Add an `openchoreo` block to your `app-config.yaml` (or `app-config.local.yaml` for development).
 
-:::warning Feature flags must mirror the OpenChoreo cluster
+:::warning Feature flags must mirror the OpenRiti cluster
 
-`openchoreo.features.auth.enabled` and `openchoreo.features.authz.enabled` are **not** independent installer defaults. They must match how the OpenChoreo cluster your Backstage instance is talking to was deployed:
+`openchoreo.features.auth.enabled` and `openchoreo.features.authz.enabled` are **not** independent installer defaults. They must match how the OpenRiti cluster your Backstage instance is talking to was deployed:
 
 | Cluster runs with…                         | Set in Backstage                              |
 | ------------------------------------------ | --------------------------------------------- |
 | auth + authz both **off** (local dev mode) | `auth.enabled: false`, `authz.enabled: false` |
 | auth + authz both **on** (production mode) | `auth.enabled: true`, `authz.enabled: true`   |
 
-The in-tree OpenChoreo portal hides this knob because the Helm chart configures both halves in lockstep. External Backstage hosts installing the published `@openchoreo/*` plugins bypass the chart and must align by hand. Mismatch produces failure modes covered in [Troubleshooting](./troubleshooting.mdx): the catalog provider 401s if auth disagrees, and tabs render "No permissions" if authz disagrees.
+The in-tree OpenRiti portal hides this knob because the Helm chart configures both halves in lockstep. External Backstage hosts installing the published `@openchoreo/*` plugins bypass the chart and must align by hand. Mismatch produces failure modes covered in [Troubleshooting](./troubleshooting.mdx): the catalog provider 401s if auth disagrees, and tabs render "No permissions" if authz disagrees.
 
-Check your cluster: look at the `features` block in the OpenChoreo helm values, or ask whoever deployed it.
+Check your cluster: look at the `features` block in the OpenRiti helm values, or ask whoever deployed it.
 
 :::
 
@@ -393,7 +486,7 @@ auth:
         clientId: ${OPENCHOREO_AUTH_CLIENT_ID}
         clientSecret: ${OPENCHOREO_AUTH_CLIENT_SECRET}
         # Set the OAuth2 endpoints explicitly. `metadataUrl` (OIDC discovery)
-        # is *not* used because the default OpenChoreo IDP (ThunderID) does not
+        # is *not* used because the default OpenRiti IDP (ThunderID) does not
         # expose a reliable /.well-known/openid-configuration endpoint on k3d
         # — uncomment it only if your IDP advertises one.
         # metadataUrl: ${OPENCHOREO_AUTH_METADATA_URL}
@@ -409,7 +502,7 @@ openchoreo:
   # OAuth2 client credentials used by the catalog provider for
   # service-to-service auth (client_credentials flow). Required even when
   # features.auth.enabled is false, because the catalog provider still needs
-  # to fetch namespaces/projects/components from the OpenChoreo API.
+  # to fetch namespaces/projects/components from the OpenRiti API.
   auth:
     clientId: ${OPENCHOREO_CLIENT_ID}
     clientSecret: ${OPENCHOREO_CLIENT_SECRET}
@@ -429,9 +522,9 @@ openchoreo:
     timeout: 120 # seconds for catalog provider timeout
 
 permission:
-  enabled: true # required for the OpenChoreo permission policy to run
+  enabled: true # required for the OpenRiti permission policy to run
 
-# The catalog must accept every kind the OpenChoreo provider emits. Missing
+# The catalog must accept every kind the OpenRiti provider emits. Missing
 # `Template` here silently drops the CTD-generated create-component templates
 # — scaffolder submissions then 404 with "Template … not found". Missing
 # `Environment` drops the Environment entities the provider emits for the
@@ -455,7 +548,7 @@ catalog:
 
 #### Local k3d quickstart {#k3d-quickstart}
 
-OpenChoreo's k3d helm install seeds known credentials. Skip the `${VAR}` placeholders and hardcode these values to get sign-in working without touching env vars:
+OpenRiti's k3d helm install seeds known credentials. Skip the `${VAR}` placeholders and hardcode these values to get sign-in working without touching env vars:
 
 ```yaml title="app-config.local.yaml (k3d-only)"
 auth:
@@ -477,7 +570,7 @@ openchoreo:
     tokenUrl: http://thunder.openchoreo.localhost:8080/oauth2/token
 ```
 
-These are **k3d dev cluster seed values, not real secrets** — never use them against a production OpenChoreo install. For deployed clusters see [Identity configuration](../identity-configuration.mdx).
+These are **k3d dev cluster seed values, not real secrets** — never use them against a production OpenRiti install. For deployed clusters see [Identity configuration](../identity-configuration.mdx).
 
 ### 4.5 Verify
 
@@ -489,12 +582,12 @@ Expected:
 
 1. Backend logs show `Plugin initialization complete` for `openchoreo`, `catalog`, `permission`, `auth`.
 2. After ~30s: `Successfully processed N entities (X domains, Y systems, Z components, ...)`.
-3. Browser → `http://localhost:3000` → sign-in page shows "Sign in using OpenChoreo." Click through and land in the catalog.
-4. `http://localhost:3000/catalog?filters[kind]=domain` → see your OpenChoreo namespaces.
+3. Browser → `http://localhost:3000` → sign-in page shows "Sign in using OpenRiti." Click through and land in the catalog.
+4. `http://localhost:3000/catalog?filters[kind]=domain` → see your OpenRiti namespaces.
 5. Click into any project (`kind=system`) → **CELL DIAGRAM** and **DEFINITION** tabs are present and render real data.
 6. Click into any component → **DEPLOY** and **DEFINITION** tabs are present and render real data.
 
-If you get a 401 on tab data fetches, `openChoreoAppModule` isn't in your `features:` — every OC-API request needs the fetch-override it ships. If entity pages crash with `No QueryClient set, use QueryClientProvider to set one`, same fix (that module also ships the shared `OpenChoreoQueryProvider` as an app-root wrapper). If you get "No permissions" on Deploy tabs, again check that `openChoreoAppModule` is registered.
+If you get a 401 on tab data fetches, `openChoreoAppModule` isn't in your `features:` — every OpenRiti API request needs the fetch-override it ships. If entity pages crash with `No QueryClient set, use QueryClientProvider to set one`, same fix (that module also ships the shared `OpenChoreoQueryProvider` as an app-root wrapper). If you get "No permissions" on Deploy tabs, again check that `openChoreoAppModule` is registered.
 
 See [Troubleshooting](./troubleshooting.mdx) for the full failure-mode index.
 
@@ -558,7 +651,7 @@ openchoreo:
 
 ### 5.5 Verify
 
-Restart `yarn start`. Open any Component → the **LOGS**, **EVENTS**, **METRICS**, **ALERTS**, **WIRELOGS** tabs appear. Open any System → **LOGS**, **TRACES**, **INCIDENTS**, **RCA REPORTS**, **COST ANALYSIS** tabs appear. If a tab renders an empty state, the backend reached OpenChoreo but no data is available yet for that scope. If a tab errors, see [Troubleshooting](./troubleshooting.mdx).
+Restart `yarn start`. Open any Component → the **LOGS**, **EVENTS**, **METRICS**, **ALERTS**, **WIRELOGS** tabs appear. Open any System → **LOGS**, **TRACES**, **INCIDENTS**, **RCA REPORTS**, **COST ANALYSIS** tabs appear. If a tab renders an empty state, the backend reached OpenRiti but no data is available yet for that scope. If a tab errors, see [Troubleshooting](./troubleshooting.mdx).
 
 ---
 
@@ -688,13 +781,13 @@ Restart `yarn start`. Navigate to `http://localhost:3000/workflows` → see the 
 
 ## 8. Add Scorecards (optional) {#8-add-scorecards-optional}
 
-Adds a `/scorecards` page and a **Scorecards** tab that grade entities against checks written in the portal, with fact collectors for OpenChoreo and GitHub. [Scorecards](../scorecards/overview.mdx) describes the feature. Built on top of Core.
+Adds a `/scorecards` page and a **Scorecards** tab that grade entities against checks written in the portal, with fact collectors for OpenRiti and GitHub. [Scorecards](../scorecards/overview.mdx) describes the feature. Built on top of Core.
 
 Section 4 (Core) must be complete and verified first. Scorecards supports the New Frontend System only. The packages export no legacy plugin, so Section 9 has no Scorecards wiring.
 
 :::info Available from 1.4.0
 
-The Scorecards packages are first published in `1.4.0`. Install them with the rest of the OpenChoreo plugin set on the same `1.4` line, including the permission policy module from Section 4.1. A `1.3.x` policy module doesn't know the Scorecards permissions and allows them for every user, so anyone could create, publish and delete checks.
+The Scorecards packages are first published in `1.4.0`. Install them with the rest of the OpenRiti plugin set on the same `1.4` line, including the permission policy module from Section 4.1. A `1.3.x` policy module doesn't know the Scorecards permissions and allows them for every user, so anyone could create, publish and delete checks.
 
 :::
 
@@ -750,7 +843,7 @@ The dynamic-checks module registers the fact checker itself, and Tech Insights k
 
 :::
 
-The OpenChoreo collectors read the OpenChoreo API with the service credentials under `openchoreo.auth` from Section 4.4. They need the grants listed in the [facts reference](../../reference/scorecards/facts.md#retrievers), which the default `backstage-catalog-reader` role has.
+The OpenRiti collectors read the OpenRiti API with the service credentials under `openchoreo.auth` from Section 4.4. They need the grants listed in the [facts reference](../../reference/scorecards/facts.md#retrievers), which the default `backstage-catalog-reader` role has.
 
 ### 8.3 Wire the frontend
 
@@ -785,7 +878,7 @@ app:
     - entity-card:tech-insights-maturity/maturity-summary: false
     # Optional: keep scores on the Scorecards tab rather than the Overview tab
     - entity-card:tech-insights-scorecards/summary: false
-    # Show the tab on the OpenChoreo kinds the collectors cover, too
+    # Show the tab on the OpenRiti kinds the collectors cover, too
     - entity-content:tech-insights-scorecards:
         config:
           filter:
@@ -806,13 +899,13 @@ The page and the tab link to each other through the tab's default path, `/scorec
 
 ### 8.4 Configure
 
-Tech Insights runs only the collectors listed under `techInsights.factRetrievers`. These are the OpenChoreo portal's settings:
+Tech Insights runs only the collectors listed under `techInsights.factRetrievers`. These are the OpenRiti portal's settings:
 
 ```yaml title="app-config.yaml"
 techInsights:
   scorecards:
     enabled: true
-    # OpenChoreo's names for these kinds, used across the scorecards views
+    # OpenRiti's names for these kinds, used across the scorecards views
     kindLabels:
       System: Project
       Domain: Namespace
@@ -848,7 +941,7 @@ techInsights:
       cadence: "0 */6 * * *"
       lifecycle: { timeToLive: { days: 3 } }
   dynamicChecks:
-    # Seed OpenChoreo's starter checks, published, once per database
+    # Seed OpenRiti's starter checks, published, once per database
     openchoreoStarterChecks: true
 ```
 
@@ -857,7 +950,7 @@ techInsights:
 | `techInsights.scorecards.enabled`                    | Turns the page, tab and backend on or off at deploy time. On when unset                     |
 | `techInsights.scorecards.kindLabels`                 | Display names for kinds. Kinds without an entry are split into words                        |
 | `techInsights.scorecards.categories`                 | Categories the check editor suggests                                                        |
-| `techInsights.scorecards.variants`                   | A kind scored apart from its parent. Leave it out if you don't use OpenChoreo release lines |
+| `techInsights.scorecards.variants`                   | A kind scored apart from its parent. Leave it out if you don't use OpenRiti release lines   |
 | `techInsights.factRetrievers.<id>`                   | A collector's `cadence` and `lifecycle`. A collector without an entry doesn't run           |
 | `techInsights.dynamicChecks.openchoreoStarterChecks` | Seeds the [starter checks](../scorecards/writing-checks.mdx#starter-checks). Off when unset |
 
@@ -869,16 +962,16 @@ Checks are stored in the backend database. On an in-memory database, or SQLite o
 
 Managing checks is guarded by two Backstage permissions from `@openchoreo/backstage-plugin-tech-insights-dynamic-checks-common`:
 
-| Permission                           | Guards                                                                                                     | OpenChoreo action   |
+| Permission                           | Guards                                                                                                     | OpenRiti action     |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ------------------- |
 | `tech-insights.dynamic-check.read`   | The `/scorecards` page: every check, drafts included, the Data sources panel and scores across the catalog | `scorecards:view`   |
 | `tech-insights.dynamic-check.manage` | Creating, editing, deleting, publishing and dry-running checks, and starting a collector run               | `scorecards:manage` |
 
-The OpenChoreo permission policy from Section 4.2 maps them to the OpenChoreo actions in the last column. If you compose your own policy, allow or deny each one there. An entity's Scorecards tab needs neither. It uses upstream's `tech-insights.check.read`, `tech-insights.check.run` and `tech-insights.fact-retriever.read`, which the OpenChoreo policy allows, and the backend serves an entity's facts and results only to users who can read the entity in the catalog.
+The OpenRiti permission policy from Section 4.2 maps them to the OpenRiti actions in the last column. If you compose your own policy, allow or deny each one there. An entity's Scorecards tab needs neither. It uses upstream's `tech-insights.check.read`, `tech-insights.check.run` and `tech-insights.fact-retriever.read`, which the OpenRiti policy allows, and the backend serves an entity's facts and results only to users who can read the entity in the catalog.
 
-#### Running the GitHub collectors without OpenChoreo
+#### Running the GitHub collectors without OpenRiti
 
-The GitHub module works on any Component with a GitHub source annotation. To use it in a portal without the OpenChoreo collectors, leave out the OpenChoreo module and its `factRetrievers` entries, the `variants` block, and `openchoreoStarterChecks`, which is off when unset. Most starter checks read OpenChoreo facts, so in such a portal they would sit in the checks table unable to be evaluated.
+The GitHub module works on any Component with a GitHub source annotation. To use it in a portal without the OpenRiti collectors, leave out the OpenRiti module and its `factRetrievers` entries, the `variants` block, and `openchoreoStarterChecks`, which is off when unset. Most starter checks read OpenRiti facts, so in such a portal they would sit in the checks table unable to be evaluated.
 
 ### 8.5 Verify
 
@@ -918,7 +1011,7 @@ const app = createApp({
 });
 ```
 
-Wire OpenChoreo sign-in by creating `packages/app/src/apis/authRefs.ts`:
+Wire OpenRiti sign-in by creating `packages/app/src/apis/authRefs.ts`:
 
 ```ts title="packages/app/src/apis/authRefs.ts"
 import {
@@ -959,7 +1052,7 @@ export const apis: AnyApiFactory[] = [
         configApi,
         provider: {
           id: "openchoreo-auth",
-          title: "OpenChoreo",
+          title: "OpenRiti",
           icon: () => null,
         },
         environment: configApi.getOptionalString("auth.environment"),
@@ -969,7 +1062,11 @@ export const apis: AnyApiFactory[] = [
 ];
 ```
 
-The `OpenChoreoFetchApi` and `OpenChoreoPermissionApi` classes from [Section 4.3.2](#custom-app-module) above are registered as legacy `createApiFactory` entries in `apis.ts` (same shape as upstream `apiFactories`). Pass `components: { SignInPage: DynamicSignInPage }` to `createApp` for the sign-in slot.
+`OpenChoreoFetchApi` and `OpenChoreoPermissionApi` (both exported from `@openchoreo/backstage-plugin`) are registered as legacy `createApiFactory` entries in `apis.ts` (same shape as upstream `apiFactories`). Pass `components: { SignInPage: DynamicSignInPage }` to `createApp` for the sign-in slot.
+
+:::warning `OpenChoreoFetchApi` is legacy-only
+`OpenChoreoFetchApi` is deprecated from `1.4.0` and exists for this legacy path alone, because the scoped fetch API is registered only by the new-system plugin. It overrides `core.fetch` app-wide and attaches credentials regardless of destination, so do **not** use it on the new frontend system — there it is both unnecessary and a credential-scoping regression. It will be removed once the legacy entry points are retired.
+:::
 
 ### 9.2 Mount entity tabs
 
@@ -1014,9 +1111,9 @@ If anything misbehaves at any step, see [Troubleshooting](./troubleshooting.mdx)
 
 Common issues we've seen during external-app testing:
 
-- **`TS2742: The inferred type of 'SidebarContent' cannot be named…`** — resolution drift after `versions:bump --release 1.51.0`. Section 2's resolutions include the three `frontend-plugin-api`-related pins that fix this.
-- **`ESModulesLinkingWarning: export 'BreadcrumbEntry' … was not found` + red "Compiled with problems" overlay** — the `@backstage/plugin-scaffolder: 1.37.0` pin in Section 2's resolutions fixes this. Under the covers, `1.38.x` imports `BreadcrumbEntry` from `frontend-plugin-api ^0.18`, which we're pinned to 0.17 for the reason above.
+- **`TS2742: The inferred type of '…' cannot be named without a reference to '…/node_modules/@backstage/frontend-plugin-api'`** — a second, older copy of `frontend-plugin-api` is installed under one package. Run `yarn why @backstage/frontend-plugin-api` to find it.
+- **`Property 'pluginId' is missing in type …`** when passing a community plugin to `createApp({ features })` — the plugin was built against a framework release older than 1.57. It still works at runtime; cast it to `FrontendFeature` until it publishes a 1.57 build.
 - **`No QueryClient set, use QueryClientProvider to set one`** when clicking into an entity — `openChoreoAppModule` isn't in `features:`. The app-root query provider ships from there.
-- **`API_FACTORY_CONFLICT: API 'core.fetch' is already provided by plugin 'app'`** at app startup — the fetch/permission overrides were previously copy-pasted into `customAppModule`. Delete those `ApiBlueprint` calls; they now live in `openChoreoAppModule`.
+- **`API_FACTORY_CONFLICT: API 'core.fetch' is already provided by plugin 'app'`** at app startup — you still have a `fetchApiRef` override copy-pasted into `customAppModule` from a pre-`1.4.0` guide. From `1.4.0` OpenRiti does not override `core.fetch` at all, so the factory you are colliding with is your app's own: NFS rejects the override (your module's `pluginId` is not `app`) and keeps the app's fetch API. Delete that `ApiBlueprint` call rather than renaming the module to win the collision — an accepted override strips Backstage's fetch middleware for every plugin in the app. The `permissionApiRef` override still belongs in `openChoreoAppModule`, not in your module.
 - **`Backend request failed, 404 Not Found … Template template:openchoreo-cluster/template-* not found`** at scaffolder submit — `Template` is missing from `catalog.rules` in `app-config.yaml`. See Section 4.4's allow-list.
-- **`Failed to get authentication token. Ensure you are logged in.`** at scaffolder submit — `openchoreoPluginAlpha` isn't installed (it ships the `openchoreo:inject-user-token` form decorator), or the user isn't signed in via OpenChoreo auth.
+- **`Failed to get authentication token. Ensure you are logged in.`** at scaffolder submit — `openchoreoPluginAlpha` isn't installed (it ships the `openchoreo:inject-user-token` form decorator), or the user isn't signed in via OpenRiti auth.

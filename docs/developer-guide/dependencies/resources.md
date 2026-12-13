@@ -5,7 +5,7 @@ description: Learn how a Component consumes a project-bound Resource by binding 
 
 # Resource Dependencies
 
-Components in OpenChoreo consume managed infrastructure—databases, queues, caches, object stores—by declaring **resource dependencies** in their Workload. Each entry references a project-bound [Resource](../../concepts/developer-abstractions.md#resource) and wires the named outputs declared on the referenced ResourceType into the consuming container.
+Components in OpenRiti consume managed infrastructure—databases, queues, caches, object stores—by declaring **resource dependencies** in their Workload. Each entry references a project-bound [Resource](../../concepts/developer-abstractions.md#resource) and wires the named outputs declared on the referenced ResourceType into the consuming container.
 
 When a resource dependency is declared, the platform automatically:
 
@@ -233,4 +233,5 @@ Each entry in `status.outputs[]` carries the output name and one of `value`, `se
 - [Endpoint Dependencies](./endpoints.md) - Consuming endpoints exposed by other components
 - [Local Development](../local-development.md) - Tunnel these dependencies to your machine with `occ remote`
 - [Resource concept](../../concepts/developer-abstractions.md#resource) - Overview of the Resource abstraction
+- [Logs and Events](../monitor-and-troubleshoot/logs-and-events.md) and [Metrics](../monitor-and-troubleshoot/metrics.md#metrics-of-a-resource) - Read a Resource's logs, events, and metrics in the Backstage portal
 - [Workload API Reference](../../reference/api/application/workload.md) - Full Workload CRD specification

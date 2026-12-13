@@ -163,15 +163,15 @@ A check gives no result on an entity, and is left off its scorecard, when:
 - a collector hasn't run since the entity appeared, or skipped it, or
 - a fact the rule reads wasn't collected for the entity.
 
-The last case is deliberate. Collectors leave a fact out when they can't determine it, rather than guess, because a guessed value would pass or fail the check on data nobody has. A repository the portal can't read, a component OpenChoreo doesn't manage, or a missing grant for the portal's service credentials all leave facts out.
+The last case is deliberate. Collectors leave a fact out when they can't determine it, rather than guess, because a guessed value would pass or fail the check on data nobody has. A repository the portal can't read, a component OpenRiti doesn't manage, or a missing grant for the portal's service credentials all leave facts out.
 
 When an entity should fail instead, write a separate check on the collector's `…Resolved` fact, for example `githubRepositoryResolved` equal `true`. A collector reports its resolved fact as `false` when it can't read the source, so that check fails. Putting the resolved fact in the same `all` as the counts doesn't work, since the whole rule is skipped when any fact it reads is missing.
 
 | Resolved fact                     | `false` when                                                         | Other facts then          |
 | --------------------------------- | -------------------------------------------------------------------- | ------------------------- |
-| `openchoreoComponentResolved`     | The component or release line isn't found in OpenChoreo              | Null, so most checks fail |
-| `openchoreoComponentTypeResolved` | The component type isn't found in OpenChoreo                         | Null, so most checks fail |
-| `openchoreoAlertingResolved`      | The component, or the release line, isn't found in OpenChoreo        | Left out                  |
+| `openchoreoComponentResolved`     | The component or release line isn't found in OpenRiti                | Null, so most checks fail |
+| `openchoreoComponentTypeResolved` | The component type isn't found in OpenRiti                           | Null, so most checks fail |
+| `openchoreoAlertingResolved`      | The component, or the release line, isn't found in OpenRiti          | Left out                  |
 | `githubRepositoryResolved`        | The entity names no GitHub repository and branch the portal can read | Left out                  |
 | `githubCodeScanningResolved`      | The repository can't be read, or GitHub refuses code scanning for it | Left out                  |
 | `githubDependabotResolved`        | The repository's Dependabot alerts can't be read                     | Left out                  |
@@ -183,7 +183,7 @@ The dry run names the reason for a single entity. The [facts reference](../../re
 
 ## Starter Checks
 
-The OpenChoreo portal seeds these checks, published, the first time it starts against a database:
+The OpenRiti portal seeds these checks, published, the first time it starts against a database:
 
 | Check                                        | Tier   | Category      | Runs on                   | Reads                                                                                                |
 | -------------------------------------------- | ------ | ------------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |

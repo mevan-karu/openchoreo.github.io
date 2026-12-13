@@ -18,7 +18,7 @@ import { versions } from "../../_constants.mdx";
 Scorecards is an alpha feature. It is on by default, and stored checks, fact names and configuration may change incompatibly in a later release. To turn it off, set `backstage.features.scorecards.enabled` to `false`.
 :::
 
-Scorecards grades catalog entities in the portal against checks that platform engineers write. A check is a rule over facts, such as "the build branch is protected" or "every production deployment is ready". Collectors gather those facts on a schedule from OpenChoreo and GitHub. The portal evaluates the published checks against the latest facts whenever someone opens a scorecard, so a check you publish or change counts on the next page load, with no restart.
+Scorecards grades catalog entities in the portal against checks that platform engineers write. A check is a rule over facts, such as "the build branch is protected" or "every production deployment is ready". Collectors gather those facts on a schedule from OpenRiti and GitHub. The portal evaluates the published checks against the latest facts whenever someone opens a scorecard, so a check you publish or change counts on the next page load, with no restart.
 
 Scorecards is built on the Backstage community [Tech Insights](https://github.com/backstage/community-plugins/tree/main/workspaces/tech-insights) plugins. Checks are stored in the portal's database and managed from the portal, not from `app-config`.
 
@@ -42,7 +42,7 @@ A check has no result on an entity when a fact it reads wasn't collected for tha
 ## Where Scorecards Appear
 
 - The **Scorecards** page (`/scorecards`, in the sidebar) shows the pass rate across the catalog, a breakdown by kind, the checks table with the check editor, and the Data sources panel, which lists each collector with its schedule and last run.
-- The **Scorecards** tab on an entity page shows the entity's tier, its checks by category with how to pass each one, and for a project, namespace or group, the entities in it. In the OpenChoreo portal the tab appears on components, release lines, component types, projects, namespaces, groups, APIs and resources.
+- The **Scorecards** tab on an entity page shows the entity's tier, its checks by category with how to pass each one, and for a project, namespace or group, the entities in it. In the OpenRiti portal the tab appears on components, release lines, component types, projects, namespaces, groups, APIs and resources.
 
 The portal names Backstage's System and Domain kinds Project and Namespace, here as everywhere else.
 
@@ -66,7 +66,7 @@ Checks you write, edit or publish are stored in the portal's database. The chart
 
 ## Starter Checks
 
-The OpenChoreo portal seeds a set of published starter checks the first time it starts against a database. They cover secrets and pinned images, component type templates, branch protection, builds, production readiness and alerting. You can edit, unpublish or delete them like any other check, and on a persistent database those changes are kept across restarts and upgrades. The list is in [Writing Checks](./writing-checks.mdx#starter-checks).
+The OpenRiti portal seeds a set of published starter checks the first time it starts against a database. They cover secrets and pinned images, component type templates, branch protection, builds, production readiness and alerting. You can edit, unpublish or delete them like any other check, and on a persistent database those changes are kept across restarts and upgrades. The list is in [Writing Checks](./writing-checks.mdx#starter-checks).
 
 ## GitHub Facts
 
@@ -111,7 +111,7 @@ By default only the [`platform-engineer`](../authorization.md#platform-engineer)
 
 An entity's Scorecards tab needs neither action. It follows access to the entity. Anyone who can see the entity in the catalog can see its scorecard and the facts behind it. The alerting facts hold only counts for this reason, never incident notes or alert rule queries.
 
-The collectors read OpenChoreo with the portal's service credentials, which the chart binds to the [`backstage-catalog-reader`](../authorization.md#backstage-catalog-reader) role. That role includes every grant the collectors use. If you replace it with a narrower role, the facts the missing grants cover are left out and the checks that read them show no result. The [facts reference](../../reference/scorecards/facts.md#retrievers) lists the grants each collector needs.
+The collectors read OpenRiti with the portal's service credentials, which the chart binds to the [`backstage-catalog-reader`](../authorization.md#backstage-catalog-reader) role. That role includes every grant the collectors use. If you replace it with a narrower role, the facts the missing grants cover are left out and the checks that read them show no result. The [facts reference](../../reference/scorecards/facts.md#retrievers) lists the grants each collector needs.
 
 ## Configuration Reference
 
@@ -129,7 +129,7 @@ The collectors read OpenChoreo with the portal's service credentials, which the 
 
 The portal's own configuration sets the rest. To change a value in a chart install, add it under [`backstage.appConfig`](../backstage-configuration.mdx#operator-extensions).
 
-| Key                                                  | Default in the OpenChoreo portal         | Description                                                                                                                                                                                 |
+| Key                                                  | Default in the OpenRiti portal           | Description                                                                                                                                                                                 |
 | ---------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `techInsights.factRetrievers.<id>`                   | One entry per collector                  | `cadence` (cron) and `lifecycle` (how long facts are kept). A collector without an entry doesn't run. Defaults are in the [facts reference](../../reference/scorecards/facts.md#retrievers) |
 | `techInsights.dynamicChecks.openchoreoStarterChecks` | `true`                                   | Seed the starter checks into a database that hasn't had them                                                                                                                                |

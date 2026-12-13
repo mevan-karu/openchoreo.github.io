@@ -5,7 +5,7 @@ description: The fact collectors behind Scorecards, the facts each one reports, 
 
 # Facts
 
-Scorecards checks read facts that collectors, called fact retrievers in Tech Insights, gather on a schedule. This page lists the collectors the OpenChoreo portal ships and every fact they report. The [OpenChoreo collectors README](https://github.com/openchoreo/backstage-plugins/tree/main/plugins/tech-insights-backend-module-openchoreo) and the [GitHub collectors README](https://github.com/openchoreo/backstage-plugins/tree/main/plugins/tech-insights-backend-module-github) hold the full detail.
+Scorecards checks read facts that collectors, called fact retrievers in Tech Insights, gather on a schedule. This page lists the collectors the OpenRiti portal ships and every fact they report. The [OpenRiti collectors README](https://github.com/openchoreo/backstage-plugins/tree/main/plugins/tech-insights-backend-module-openchoreo) and the [GitHub collectors README](https://github.com/openchoreo/backstage-plugins/tree/main/plugins/tech-insights-backend-module-github) hold the full detail.
 
 The check editor lists the same facts, with their types and descriptions, and suggests them as you type a rule. Fact names share one namespace across collectors, which is why each carries a prefix.
 
@@ -22,11 +22,11 @@ The check editor lists the same facts, with their types and descriptions, and su
 | `githubDependabotFactRetriever`        | Component                           | Every 6 hours    | 3 days     | A token with Dependabot alerts read access                                                                                                                                                                                                                                                                     |
 | `githubSecretScanningFactRetriever`    | Component                           | Every 6 hours    | 3 days     | A token with secret scanning alerts read access                                                                                                                                                                                                                                                                |
 
-The OpenChoreo collectors read the OpenChoreo API with the portal's service credentials. The grants in the table are the actions those credentials need, and the default [`backstage-catalog-reader`](../../platform-engineer-guide/authorization.md#backstage-catalog-reader) role has all of them. The GitHub collectors read through the portal's GitHub integration. See [GitHub Facts](../../platform-engineer-guide/scorecards/overview.mdx#github-facts) for the token and its permissions.
+The OpenRiti collectors read the OpenRiti API with the portal's service credentials. The grants in the table are the actions those credentials need, and the default [`backstage-catalog-reader`](../../platform-engineer-guide/authorization.md#backstage-catalog-reader) role has all of them. The GitHub collectors read through the portal's GitHub integration. See [GitHub Facts](../../platform-engineer-guide/scorecards/overview.mdx#github-facts) for the token and its permissions.
 
-Facts are kept for several collection intervals, so an entity that one run skips after a transient failure keeps its last facts. The schedules are the OpenChoreo portal's defaults, set under `techInsights.factRetrievers.<id>` with a `cadence` and a `lifecycle`.
+Facts are kept for several collection intervals, so an entity that one run skips after a transient failure keeps its last facts. The schedules are the OpenRiti portal's defaults, set under `techInsights.factRetrievers.<id>` with a `cadence` and a `lifecycle`.
 
-## OpenChoreo Facts
+## OpenRiti Facts
 
 ### Component Types
 
@@ -34,7 +34,7 @@ Facts are kept for several collection intervals, so an entity that one run skips
 
 | Fact                                   | Type    | Description                                                                                                                 |
 | -------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `openchoreoComponentTypeResolved`      | boolean | The component type was found in OpenChoreo. When false, every other fact is null                                            |
+| `openchoreoComponentTypeResolved`      | boolean | The component type was found in OpenRiti. When false, every other fact is null                                              |
 | `openchoreoWorkloadType`               | string  | `deployment`, `statefulset`, `cronjob`, `job` or `proxy`                                                                    |
 | `openchoreoAllowedTraits`              | set     | Traits developers may attach, as `Kind/name`, such as `ClusterTrait/observability`                                          |
 | `openchoreoEmbeddedTraits`             | set     | Traits every component of the type gets, as `Kind/name`                                                                     |
@@ -50,27 +50,27 @@ The container facts read only what the type fixes in its own templates. Pod spec
 
 ### Deployments
 
-`openchoreoDeploymentFactRetriever` reports these facts for a Component's main line and for each ReleaseLine. It covers only Components the OpenChoreo catalog provider created.
+`openchoreoDeploymentFactRetriever` reports these facts for a Component's main line and for each ReleaseLine. It covers only Components the OpenRiti catalog provider created.
 
 | Fact                               | Type    | Description                                                                                                              |
 | ---------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `openchoreoComponentResolved`      | boolean | The component was found in OpenChoreo. When false, every other fact is null                                              |
+| `openchoreoComponentResolved`      | boolean | The component was found in OpenRiti. When false, every other fact is null                                                |
 | `openchoreoEnvironmentDeployments` | set     | One entry per active release binding of the line, described below                                                        |
 | `openchoreoReleasesResolved`       | boolean | Present, as true, only when the release of every binding that renders one was read. Gate for the image and secret fields |
 
 Each entry of `openchoreoEnvironmentDeployments` has these fields. Bindings set to `Undeploy` have no entry.
 
-| Field                        | Type    | Description                                                                                                                              |
-| ---------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `environment`                | string  | Environment name                                                                                                                         |
-| `isProduction`               | boolean | The environment's `spec.isProduction`                                                                                                    |
-| `isReleaseSynced`            | boolean | The release has synced to the data plane. Always present                                                                                 |
-| `isReady`                    | boolean | The binding reports `Ready`                                                                                                              |
-| `isOnLatestRelease`          | boolean | The binding is on the line's latest release. Left out when OpenChoreo records no latest release, which it does only with `autoDeploy` on |
-| `plainTextSecretEnvVarCount` | integer | Env vars whose name looks like a secret, such as `DB_PASS`, holding a plain value in the released Workload or the binding's overrides    |
-| `isImagePinned`              | boolean | The released image names a digest, or a tag other than a moving one such as `latest`, `main` or `dev`                                    |
-| `imageRegistry`              | string  | Registry host of the released image, `docker.io` when the image names none                                                               |
-| `externalEndpointCount`      | integer | Endpoints of the line with `external` visibility that are bound in the environment                                                       |
+| Field                        | Type    | Description                                                                                                                            |
+| ---------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `environment`                | string  | Environment name                                                                                                                       |
+| `isProduction`               | boolean | The environment's `spec.isProduction`                                                                                                  |
+| `isReleaseSynced`            | boolean | The release has synced to the data plane. Always present                                                                               |
+| `isReady`                    | boolean | The binding reports `Ready`                                                                                                            |
+| `isOnLatestRelease`          | boolean | The binding is on the line's latest release. Left out when OpenRiti records no latest release, which it does only with `autoDeploy` on |
+| `plainTextSecretEnvVarCount` | integer | Env vars whose name looks like a secret, such as `DB_PASS`, holding a plain value in the released Workload or the binding's overrides  |
+| `isImagePinned`              | boolean | The released image names a digest, or a tag other than a moving one such as `latest`, `main` or `dev`                                  |
+| `imageRegistry`              | string  | Registry host of the released image, `docker.io` when the image names none                                                             |
+| `externalEndpointCount`      | integer | Endpoints of the line with `external` visibility that are bound in the environment                                                     |
 
 The image and secret fields describe the ComponentRelease the binding points at, which is the image built for that release, not a confirmation of what is running. A binding in `Observe` mode leaves out `isOnLatestRelease`, `plainTextSecretEnvVarCount`, `isImagePinned` and `imageRegistry`.
 
@@ -83,7 +83,7 @@ The image and secret fields describe the ComponentRelease the binding points at,
 | `openchoreoBuildLastSucceeded` | boolean | The newest finished build succeeded                           |
 | `openchoreoBuildSuccessRate`   | float   | Share of the newest 20 finished builds that succeeded, 0 to 1 |
 
-OpenChoreo deletes a run some time after it finishes (`ttlAfterCompletion`, one day in the sample workflows). Both facts are left out when no finished run is retained, as they are for components built outside OpenChoreo.
+OpenRiti deletes a run some time after it finishes (`ttlAfterCompletion`, one day in the sample workflows). Both facts are left out when no finished run is retained, as they are for components built outside OpenRiti.
 
 ### Alerts and Incidents
 
@@ -91,7 +91,7 @@ OpenChoreo deletes a run some time after it finishes (`ttlAfterCompletion`, one 
 
 | Fact                                 | Type    | Description                                                                                                                                                                       |
 | ------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `openchoreoAlertingResolved`         | boolean | The component, and for a ReleaseLine the line, exists in OpenChoreo. When false, every other alerting fact is left out                                                            |
+| `openchoreoAlertingResolved`         | boolean | The component, and for a ReleaseLine the line, exists in OpenRiti. When false, every other alerting fact is left out                                                              |
 | `openchoreoConfiguredAlertRuleCount` | integer | Trait instances that create an `ObservabilityAlertRule`, counted over the Component's traits, the traits its component type embeds and, for a release line, the line's own traits |
 | `openchoreoEnvironmentAlerts`        | set     | One entry per environment the line has an active release binding in, described below                                                                                              |
 | `openchoreoAlertCountsResolved`      | boolean | Present, as true, only when every entry with observability holds all five counts and at least one entry has observability. Gate for the counts                                    |
@@ -113,7 +113,7 @@ An incident triggered more than 30 days ago isn't counted, even while it is open
 
 ## GitHub Facts
 
-The GitHub collectors find a component's repository from its `backstage.io/source-location` annotation, then `github.com/project-slug`, and its branch from `openchoreo.io/branch`, where OpenChoreo records the build branch of a component or release line. Without a branch annotation they use the ref in the repository URL, else the default branch.
+The GitHub collectors find a component's repository from its `backstage.io/source-location` annotation, then `github.com/project-slug`, and its branch from `openchoreo.io/branch`, where OpenRiti records the build branch of a component or release line. Without a branch annotation they use the ref in the repository URL, else the default branch.
 
 ### Repository
 
@@ -176,16 +176,16 @@ To read other scanners that upload SARIF results to GitHub, such as Semgrep, lis
 
 A check that reads a missing fact has no result, while a check that reads a null fact is evaluated. See [Missing and Null Facts](./check-rules.md#missing-and-null-facts).
 
-| Retriever                                                            | Null                                                            | Left out                                                                                                                                                                                                                                                                                                                                                                             |
-| -------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `openchoreoComponentTypeFactRetriever`                               | Every fact but the resolved one, when the type isn't found      | Nothing                                                                                                                                                                                                                                                                                                                                                                              |
-| `openchoreoDeploymentFactRetriever`                                  | Every fact but the resolved one, when the component isn't found | Every fact, for Components OpenChoreo doesn't manage. `openchoreoEnvironmentDeployments` for a line with no active binding, or when the credentials can't see every binding of the component and every environment in its namespace. Entry fields whose source can't be read. `openchoreoReleasesResolved` when any release can't be read, including without `componentrelease:view` |
-| `openchoreoBuildFactRetriever`                                       | Nothing                                                         | Both facts when no finished run is retained, or without `workflowrun:view`                                                                                                                                                                                                                                                                                                           |
-| `openchoreoAlertingFactRetriever`                                    | Nothing                                                         | Every fact but the resolved one when it is false. The list for a line with no active binding, or when the credentials can't see every binding and environment. Counts an observer refuses, fails or can't answer within 10 seconds, and counts without `alerts:view` and `incidents:view`. `openchoreoAlertCountsResolved` whenever a count it covers is missing                     |
-| `githubRepositoryFactRetriever`                                      | Nothing                                                         | Every fact but the resolved one when it is false. The file facts when the folders can't be listed, and protection settings the readable sources can't settle                                                                                                                                                                                                                         |
-| `githubCodeScanningFactRetriever`                                    | Counts of a scanner that never ran                              | Every fact but the resolved one when it is false. Every fact for a repository on a host with no token or GitHub App                                                                                                                                                                                                                                                                  |
-| `githubDependabotFactRetriever`, `githubSecretScanningFactRetriever` | Nothing                                                         | The counts when the resolved fact is false. Every fact for a repository on a host with no token or GitHub App                                                                                                                                                                                                                                                                        |
+| Retriever                                                            | Null                                                            | Left out                                                                                                                                                                                                                                                                                                                                                                           |
+| -------------------------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `openchoreoComponentTypeFactRetriever`                               | Every fact but the resolved one, when the type isn't found      | Nothing                                                                                                                                                                                                                                                                                                                                                                            |
+| `openchoreoDeploymentFactRetriever`                                  | Every fact but the resolved one, when the component isn't found | Every fact, for Components OpenRiti doesn't manage. `openchoreoEnvironmentDeployments` for a line with no active binding, or when the credentials can't see every binding of the component and every environment in its namespace. Entry fields whose source can't be read. `openchoreoReleasesResolved` when any release can't be read, including without `componentrelease:view` |
+| `openchoreoBuildFactRetriever`                                       | Nothing                                                         | Both facts when no finished run is retained, or without `workflowrun:view`                                                                                                                                                                                                                                                                                                         |
+| `openchoreoAlertingFactRetriever`                                    | Nothing                                                         | Every fact but the resolved one when it is false. The list for a line with no active binding, or when the credentials can't see every binding and environment. Counts an observer refuses, fails or can't answer within 10 seconds, and counts without `alerts:view` and `incidents:view`. `openchoreoAlertCountsResolved` whenever a count it covers is missing                   |
+| `githubRepositoryFactRetriever`                                      | Nothing                                                         | Every fact but the resolved one when it is false. The file facts when the folders can't be listed, and protection settings the readable sources can't settle                                                                                                                                                                                                                       |
+| `githubCodeScanningFactRetriever`                                    | Counts of a scanner that never ran                              | Every fact but the resolved one when it is false. Every fact for a repository on a host with no token or GitHub App                                                                                                                                                                                                                                                                |
+| `githubDependabotFactRetriever`, `githubSecretScanningFactRetriever` | Nothing                                                         | The counts when the resolved fact is false. Every fact for a repository on a host with no token or GitHub App                                                                                                                                                                                                                                                                      |
 
-The OpenChoreo collectors check the service credentials' authorization profile before reporting a list. The API returns a list the caller can only partly see as a success with the visible items, so a hidden production environment would otherwise look like no environment at all. The collectors report `openchoreoEnvironmentDeployments` and `openchoreoEnvironmentAlerts` only when `releasebinding:view` on the component and `environment:view` on its namespace are granted with no CEL condition and no denial. `externalEndpointCount` needs `endpoint:view` and `endpointreleasebinding:view` on the project in the same way.
+The OpenRiti collectors check the service credentials' authorization profile before reporting a list. The API returns a list the caller can only partly see as a success with the visible items, so a hidden production environment would otherwise look like no environment at all. The collectors report `openchoreoEnvironmentDeployments` and `openchoreoEnvironmentAlerts` only when `releasebinding:view` on the component and `environment:view` on its namespace are granted with no CEL condition and no denial. `externalEndpointCount` needs `endpoint:view` and `endpointreleasebinding:view` on the project in the same way.
 
 A GitHub server error skips the entity for that run, and the entity keeps its previous facts until they expire. A run of the repository, Dependabot or secret scanning collector that hits GitHub's rate limit stops, and the next run starts at the entity where it stopped.

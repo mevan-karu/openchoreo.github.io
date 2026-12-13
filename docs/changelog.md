@@ -1,6 +1,6 @@
 ---
 title: Changelog
-description: Release history for OpenChoreo
+description: Release history for OpenRiti
 ---
 
 # Changelog
@@ -10,10 +10,12 @@ description: Release history for OpenChoreo
 | Version     | Date       | Changelog                                                                                  |
 | ----------- | ---------- | ------------------------------------------------------------------------------------------ |
 | v1.4.0-m.3  | 2026-11-24 | [Changelog](https://github.com/openchoreo/openchoreo/compare/v1.3.3...v1.4.0-m.3)          |
+| v1.3.4      | 2026-12-02 | [Changelog](https://github.com/openchoreo/openchoreo/blob/release-v1.3/CHANGELOG.md#v134)  |
 | v1.3.3      | 2026-10-29 | [Changelog](https://github.com/openchoreo/openchoreo/blob/release-v1.3/CHANGELOG.md#v133)  |
 | v1.3.2      | 2026-10-22 | [Changelog](https://github.com/openchoreo/openchoreo/blob/release-v1.3/CHANGELOG.md#v132)  |
 | v1.3.1      | 2026-09-30 | [Changelog](https://github.com/openchoreo/openchoreo/blob/release-v1.3/CHANGELOG.md#v131)  |
 | v1.3.0      | 2026-09-19 | [Changelog](https://github.com/openchoreo/openchoreo/blob/main/CHANGELOG.md#v130)          |
+| v1.2.9      | 2026-12-02 | [Changelog](https://github.com/openchoreo/openchoreo/blob/release-v1.2/CHANGELOG.md#v129)  |
 | v1.2.8      | 2026-10-23 | [Changelog](https://github.com/openchoreo/openchoreo/blob/release-v1.2/CHANGELOG.md#v128)  |
 | v1.2.7      | 2026-09-30 | [Changelog](https://github.com/openchoreo/openchoreo/blob/release-v1.2/CHANGELOG.md#v127)  |
 | v1.2.6      | 2026-09-19 | [Changelog](https://github.com/openchoreo/openchoreo/blob/release-v1.2/CHANGELOG.md#v126)  |
@@ -23,6 +25,7 @@ description: Release history for OpenChoreo
 | v1.2.2      | 2026-08-05 | [Changelog](https://github.com/openchoreo/openchoreo/blob/release-v1.2/CHANGELOG.md#v122)  |
 | v1.2.1      | 2026-07-30 | [Changelog](https://github.com/openchoreo/openchoreo/blob/release-v1.2/CHANGELOG.md#v121)  |
 | v1.2.0      | 2026-07-24 | [Changelog](https://github.com/openchoreo/openchoreo/blob/main/CHANGELOG.md#v120)          |
+| v1.1.11     | 2026-12-02 | [Changelog](https://github.com/openchoreo/openchoreo/blob/release-v1.1/CHANGELOG.md#v1111) |
 | v1.1.10     | 2026-11-20 | [Changelog](https://github.com/openchoreo/openchoreo/blob/release-v1.1/CHANGELOG.md#v1110) |
 | v1.1.9      | 2026-10-23 | [Changelog](https://github.com/openchoreo/openchoreo/blob/release-v1.1/CHANGELOG.md#v119)  |
 | v1.1.8      | 2026-10-06 | [Changelog](https://github.com/openchoreo/openchoreo/blob/release-v1.1/CHANGELOG.md#v118)  |

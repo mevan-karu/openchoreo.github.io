@@ -1,11 +1,11 @@
 ---
 title: Authoring ResourceTypes
-description: Learn how to author ResourceTypes and ClusterResourceTypes in OpenChoreo
+description: Learn how to author ResourceTypes and ClusterResourceTypes in OpenRiti
 ---
 
 # Authoring ResourceTypes
 
-This guide covers how to create custom [ResourceTypes](../reference/api/platform/resourcetype.md) and [ClusterResourceTypes](../reference/api/platform/clusterresourcetype.md) in OpenChoreo. A ResourceType is the platform-engineer-defined template that governs how a managed-infrastructure resource (database, queue, cache, object store) is provisioned on the data plane and exposed to consumers.
+This guide covers how to create custom [ResourceTypes](../reference/api/platform/resourcetype.md) and [ClusterResourceTypes](../reference/api/platform/clusterresourcetype.md) in OpenRiti. A ResourceType is the platform-engineer-defined template that governs how a managed-infrastructure resource (database, queue, cache, object store) is provisioned on the data plane and exposed to consumers.
 
 ## What is a ResourceType?
 
@@ -20,7 +20,7 @@ Platform engineers use ResourceTypes to:
 
 Developers reference a ResourceType from `Resource.spec.type` and supply parameter values. Each `ResourceReleaseBinding` then renders the template per environment, applies the rendered manifests to the data plane, and surfaces the resulting outputs back through `status.outputs`.
 
-OpenChoreo ships example ClusterResourceTypes (`postgres`, `valkey`, `nats`) under `samples/getting-started/cluster-resource-types/` for local development and to demonstrate the pattern. These samples back stateful infrastructure with in-cluster StatefulSets and are not intended for production use; platform engineers should author their own templates targeting production-grade provisioners (Crossplane, ACK, native cloud operators).
+OpenRiti ships example ClusterResourceTypes (`postgres`, `valkey`, `nats`) under `samples/getting-started/cluster-resource-types/` for local development and to demonstrate the pattern. These samples back stateful infrastructure with in-cluster StatefulSets and are not intended for production use; platform engineers should author their own templates targeting production-grade provisioners (Crossplane, ACK, native cloud operators).
 
 ### ClusterResourceType
 
@@ -130,8 +130,8 @@ spec:
               app: ${metadata.name}
           template:
             metadata:
-              labels:
-                app: ${metadata.name}
+              # Platform labels on the pods let the Resource's portal tabs find their logs and metrics.
+              labels: '${oc_merge(metadata.labels, {"app": metadata.name})}'
             spec:
               containers:
                 - name: valkey
@@ -185,12 +185,12 @@ metadata:
 spec:
   outputs:
     - name: host
-      value: ${"postgres-" + params.name + "." + context.namespace + ".svc.cluster.local"}
+      value: "${metadata.name}.${metadata.namespace}.svc.cluster.local"
     - name: port
       value: "5432"
     - name: password
       secretKeyRef:
-        name: ${params.name + "-credentials"}
+        name: "${metadata.name}-creds"
         key: password
 ```
 
@@ -307,6 +307,32 @@ spec:
 
 The binding controller renders the ResourceType template with the combined Resource parameters and environment overrides, produces a `RenderedRelease` applied to the data plane, and resolves declared outputs into `status.outputs` so consuming workloads can read them.
 
+## Logs, Events, and Metrics
+
+When the platform runs an [observability plane](./observability/overview.mdx), the Backstage portal shows the logs, Kubernetes events, and CPU and memory metrics of a Resource on its **Logs**, **Events**, and **Metrics** tabs, one environment at a time. The observability modules find this data by label. `${metadata.labels}` carries the Resource's `openchoreo.dev/resource-uid`, `openchoreo.dev/project-uid`, and `openchoreo.dev/environment-uid` labels, and the modules match on those three.
+
+| Tab         | What it shows                                                     | Where the labels must be                               |
+| ----------- | ----------------------------------------------------------------- | ------------------------------------------------------ |
+| **Logs**    | The container logs of the Resource's pods                         | The pod template                                       |
+| **Events**  | The Kubernetes events whose object carries the labels             | Each object, and the pod template for the pods' events |
+| **Metrics** | CPU and memory usage, requests, and limits of the Resource's pods | The pod template                                       |
+
+A label on a Deployment or StatefulSet is not copied to its pods, so merge the platform labels into the pod template's own labels, as the [example](#resourcetype-example) does:
+
+```yaml
+template:
+  metadata:
+    labels: '${oc_merge(metadata.labels, {"app": metadata.name})}'
+```
+
+Leave the selector on the template's own labels. The selector of an existing Deployment or StatefulSet can't change, so adding the platform labels to it breaks the next update of Resources that are already deployed.
+
+Changing the pod template of a ResourceType cuts a new ResourceRelease for each Resource of that type. When an environment's binding moves to that release, the pods of the Resource are replaced. A StatefulSet replaces them one at a time, so a Resource with one replica, like the example, is unavailable while its pod restarts. Promote it at a quiet time. A StatefulSet with the `OnDelete` update strategy doesn't replace its pods, so they get the labels only when you delete them.
+
+Pods that a provisioner creates from the rendered objects, such as the pods of a database operator, carry the labels only if the provisioner copies them. A Resource whose infrastructure runs outside the cluster, such as a managed cloud database, has no pods, so its tabs show no logs or metrics. Resources have no HTTP metrics.
+
+Showing a Resource's signals also needs observability modules that support Resources. See [Building a Module](./modules/building-a-module.md#resource-logs-and-events).
+
 ## CEL Surface for Resource Templates
 
 Resource templates and output expressions have access to the following CEL context. The available bindings depend on which field is being evaluated:
@@ -334,7 +360,7 @@ Each resource template entry supports two optional CEL fields that shape its lif
 - `${parameters.tlsEnabled}` — conditionally emit a Certificate/Issuer for TLS
 - `${environmentConfigs.adminEnabled && has(gateway.ingress.external)}` — only emit the admin UI when explicitly enabled and the environment has external ingress
 
-**`readyWhen`** is a boolean expression evaluated after the rendered object has been applied. When it returns `true`, the entry contributes positively to the binding's `ResourcesReady` condition. When unset, the binding falls back to the per-Kind health heuristics in `RenderedRelease` (replica counts, condition probes). Use `readyWhen` when the default heuristic does not match your provisioner's signal:
+**`readyWhen`** is a boolean expression evaluated after the rendered object has been applied. When it returns `true`, the entry contributes positively to the binding's `ResourcesReady` condition. When unset, the binding falls back to the built-in health check for the object's kind. Built-in checks exist only for `Deployment`, `StatefulSet`, `Pod`, and `CronJob`. Every other kind, such as an `ExternalSecret`, a `PersistentVolumeClaim`, or a provisioner's custom resource, counts as ready as soon as it exists. Use `readyWhen` when readiness depends on the object's status:
 
 - `${applied.claim.status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')}` — a Crossplane claim's `Ready` condition
 - `${applied.statefulset.status.readyReplicas == applied.statefulset.status.replicas && applied.statefulset.status.replicas > 0}` — explicit StatefulSet quorum
@@ -369,6 +395,7 @@ Patching (Trait-only) and CEL-based validation rules do not apply to ResourceTyp
 
 ## Next Steps
 
+- **[Resource Use Cases](./resource-use-cases.mdx)** — PostgreSQL, managed cloud databases, and language models provisioned through ResourceTypes, with a sample for each
 - **[Resource Dependencies (developer guide)](../developer-guide/dependencies/resources.md)** — How developers wire ResourceType outputs into containers
 
 ## Related Resources

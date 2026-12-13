@@ -5,7 +5,7 @@ description: Immutable snapshot of a component configuration for reproducible de
 
 # ComponentRelease
 
-A ComponentRelease represents an immutable snapshot of a component's configuration at a specific point in time in OpenChoreo. It captures the complete component specification including the ComponentType, Traits, parameters, and Workload template with the built image. ComponentReleases ensure reproducibility and enable rollback by preserving the exact state of a component when it was released.
+A ComponentRelease represents an immutable snapshot of a component's configuration at a specific point in time in OpenRiti. It captures the complete component specification including the ComponentType, Traits, parameters, and Workload template with the built image. ComponentReleases ensure reproducibility and enable rollback by preserving the exact state of a component when it was released.
 
 ## API Version
 
@@ -54,12 +54,12 @@ ComponentProfile contains the frozen parameter values and trait configurations a
 
 ### ComponentTrait
 
-| Field          | Type                                                                                    | Required | Default | Description                                                                           |
-| -------------- | --------------------------------------------------------------------------------------- | -------- | ------- | ------------------------------------------------------------------------------------- |
-| `name`         | string                                                                                  | Yes      | -       | Name of the Trait resource                                                            |
-| `kind`         | string                                                                                  | No       | `Trait` | Kind of trait resource: `Trait` (namespace-scoped) or `ClusterTrait` (cluster-scoped) |
-| `instanceName` | string                                                                                  | Yes      | -       | Unique identifier for this trait instance within the component                        |
-| `parameters`   | [runtime.RawExtension](https://pkg.go.dev/k8s.io/apimachinery/pkg/runtime#RawExtension) | No       | -       | Trait parameter values conforming to the trait's schema                               |
+| Field          | Type                                                                                    | Required | Default | Description                                                                                            |
+| -------------- | --------------------------------------------------------------------------------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------ |
+| `name`         | string                                                                                  | Yes      | -       | Name of the Trait resource                                                                             |
+| `kind`         | string                                                                                  | No       | `Trait` | Kind of trait resource: `Trait` (namespace-scoped) or `ClusterTrait` (cluster-scoped)                  |
+| `instanceName` | string                                                                                  | Yes      | -       | Unique identifier for this trait instance within the component (DNS-1123 label, at most 63 characters) |
+| `parameters`   | [runtime.RawExtension](https://pkg.go.dev/k8s.io/apimachinery/pkg/runtime#RawExtension) | No       | -       | Trait parameter values conforming to the trait's schema                                                |
 
 ### WorkloadTemplateSpec
 

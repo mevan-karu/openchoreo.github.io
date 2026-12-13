@@ -35,7 +35,7 @@
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
     "stream-browserify": "^3.0.0",
-    "swagger-ui-react": "^5.35.0",
+    "swagger-ui-react": "^5.36.0",
     "web-vitals": "^6.2.3"
   },
   "devDependencies": {
@@ -43,7 +43,7 @@
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
     "prettier": "^3.10.1",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "typescript": "~5.9.3"
   },
   "browserslist": {

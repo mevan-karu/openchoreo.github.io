@@ -5,9 +5,9 @@ description: Deployable unit of an application, referencing a ComponentType with
 
 # Component
 
-A Component represents a deployable unit of an application in OpenChoreo. It serves as the core abstraction that
+A Component represents a deployable unit of an application in OpenRiti. It serves as the core abstraction that
 references a platform-defined ComponentType (or ClusterComponentType) and optionally includes
-workflow configuration when using OpenChoreo's CI system to build from source. Components are the primary building blocks
+workflow configuration when using OpenRiti's CI system to build from source. Components are the primary building blocks
 used to define applications within a Project.
 
 ## API Version
@@ -69,12 +69,12 @@ Defines the workflow used to build the component. The referenced Workflow must b
 
 ### ComponentTrait
 
-| Field          | Type   | Required | Default | Description                                                                               |
-| -------------- | ------ | -------- | ------- | ----------------------------------------------------------------------------------------- |
-| `kind`         | string | No       | `Trait` | Kind of the trait resource: `Trait` (namespace-scoped) or `ClusterTrait` (cluster-scoped) |
-| `name`         | string | Yes      | -       | Name of the Trait resource to use (min: 1)                                                |
-| `instanceName` | string | Yes      | -       | Unique identifier for this trait instance within the component (min: 1)                   |
-| `parameters`   | object | No       | -       | Trait parameter values; schema is defined by the Trait resource                           |
+| Field          | Type   | Required | Default | Description                                                                                            |
+| -------------- | ------ | -------- | ------- | ------------------------------------------------------------------------------------------------------ |
+| `kind`         | string | No       | `Trait` | Kind of the trait resource: `Trait` (namespace-scoped) or `ClusterTrait` (cluster-scoped)              |
+| `name`         | string | Yes      | -       | Name of the Trait resource to use (min: 1)                                                             |
+| `instanceName` | string | Yes      | -       | Unique identifier for this trait instance within the component (DNS-1123 label, at most 63 characters) |
+| `parameters`   | object | No       | -       | Trait parameter values; schema is defined by the Trait resource                                        |
 
 ### Status Fields
 
